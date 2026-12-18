@@ -1,0 +1,1 @@
+export default function Brand(){return <a className="brand" href="/"><span className="brand-mark">✦</span><span>ClipForge <span className="gradient">AI</span></span></a>}
