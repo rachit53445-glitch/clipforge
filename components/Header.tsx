@@ -1,0 +1,2 @@
+import Brand from "@/components/Brand";
+export default function Header(){return <header className="topbar"><Brand/><nav className="nav"><a href="#features">Features</a><a href="#pricing">Pricing</a><a href="/login">Log in</a><a className="btn" href="/signup">Get started</a></nav></header>}
