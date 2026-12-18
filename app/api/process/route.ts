@@ -17,7 +17,7 @@ export async function POST(request:Request){
  const {error:updateError}=await supabase.from("projects").update({status:"queued"}).eq("id",project.id).eq("user_id",user.id);
  if(updateError)return NextResponse.json({error:updateError.message},{status:500});
  try{
-  const response=await fetch(`${workerUrl.replace(/\\/$/,"")}/process`,{method:"POST",headers:{"content-type":"application/json","x-clipforge-secret":workerSecret},body:JSON.stringify({project_id:project.id,user_id:user.id,title:project.title,source_url:signed.signedUrl}),signal:AbortSignal.timeout(20000)});
+  const response=await fetch(`${workerUrl.replace(/\/$/,"")}/process`,{method:"POST",headers:{"content-type":"application/json","x-clipforge-secret":workerSecret},body:JSON.stringify({project_id:project.id,user_id:user.id,title:project.title,source_url:signed.signedUrl}),signal:AbortSignal.timeout(20000)});
   if(!response.ok){const details=await response.text();await supabase.from("projects").update({status:"failed"}).eq("id",project.id);return NextResponse.json({error:`Processing worker rejected the job: ${details.slice(0,300)}`},{status:502});}
   return NextResponse.json({ok:true,status:"queued",message:"Video queued. You can leave this page while clips are generated."});
  }catch{await supabase.from("projects").update({status:"failed"}).eq("id",project.id);return NextResponse.json({error:"Could not reach the processing worker. Check that it is deployed and awake."},{status:502});}
