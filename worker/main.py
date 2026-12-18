@@ -34,7 +34,8 @@ def sb_headers():
 def update_project(project_id, status):
     url = env("SUPABASE_URL").rstrip("/") + f"/rest/v1/projects?id=eq.{quote(project_id)}"
     r = requests.patch(url, headers={**sb_headers(), "Content-Type":"application/json", "Prefer":"return=minimal"}, json={"status":status,"updated_at":time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime())}, timeout=30)
-    r.raise_for_status()
+    if not r.ok:
+        raise RuntimeError(f"Supabase project update failed ({r.status_code}): {r.text[:500]}")
 
 def upload_clip(user_id, project_id, clip_path, index, title, duration_seconds):
     bucket = "generated-clips"
