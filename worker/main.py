@@ -24,7 +24,12 @@ def env(name):
 
 def sb_headers():
     key = env("SUPABASE_SERVICE_ROLE_KEY")
-    return {"apikey": key, "Authorization": f"Bearer {key}"}
+    # Supabase sb_secret_* keys are API keys, not JWTs; sending them as
+    # Authorization: Bearer causes PostgREST to reject requests with 401.
+    headers = {"apikey": key}
+    if key.startswith("eyJ"):
+        headers["Authorization"] = f"Bearer {key}"
+    return headers
 
 def update_project(project_id, status):
     url = env("SUPABASE_URL").rstrip("/") + f"/rest/v1/projects?id=eq.{quote(project_id)}"
